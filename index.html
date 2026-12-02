@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Name | Hub</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link href="https://googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #00d2ff;        /* Electric blue accent — change to any hex color */
+      --accent-glow: rgba(0, 210, 255, 0.35);
+      --bg-dark: #07080c;
+      --glass: rgba(15, 17, 26, 0.65);
+      --border: rgba(255, 255, 255, 0.1);
+      --text-main: #f4f4f6;
+      --text-muted: #9ca3af;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-dark);
+      /* Optional: Replace URL below with your own background image or GIF */
+      background-image: radial-gradient(circle at 50% 0%, rgba(0, 210, 255, 0.12), transparent 60%);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: none; /* Hides default cursor on desktop */
+    }
+
+    /* Custom Cursor */
+    #cursor-dot, #cursor-ring {
+      position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999;
+      border-radius: 50%; transform: translate(-50%, -50%);
+    }
+    #cursor-dot {
+      width: 6px; height: 6px; background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+    #cursor-ring {
+      width: 30px; height: 30px; border: 1.5px solid var(--accent);
+      transition: width 0.2s, height 0.2s, background 0.2s;
+    }
+    body.hovering #cursor-ring {
+      width: 46px; height: 46px; background: rgba(0, 210, 255, 0.1);
+    }
+    @media (pointer: coarse) {
+      #cursor-dot, #cursor-ring { display: none; }
+      body { cursor: auto; }
+    }
+
+    /* Click to Enter Splash */
+    #splash {
+      position: fixed; inset: 0; background: #050508; z-index: 1000;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      gap: 10px; transition: opacity 0.6s ease;
+    }
+    #splash span {
+      font-family: 'JetBrains Mono', monospace; font-size: 1.25rem;
+      letter-spacing: 2px; color: var(--text-main);
+      text-shadow: 0 0 15px var(--accent-glow);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+    /* Main Layout */
+    .wrapper {
+      width: 92%; max-width: 860px; margin: 0 auto; padding: 50px 0 80px;
+      display: flex; flex-direction: column; align-items: center; gap: 28px;
+    }
+
+    /* Glassmorphic Profile Card (guns.lol style) */
+    .profile-card {
+      width: 100%; max-width: 520px; background: var(--glass);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 32px 24px; text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    .avatar {
+      width: 96px; height: 96px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--accent); box-shadow: 0 0 20px var(--accent-glow);
+      margin-bottom: 14px;
+    }
+    .username {
+      font-size: 1.75rem; font-weight: 700; letter-spacing: -0.5px;
+      text-shadow: 0 0 18px var(--accent-glow);
+    }
+    .bio {
+      color: var(--text-muted); font-size: 0.92rem; margin-top: 6px; margin-bottom: 18px;
+    }
+
+    /* Social Badges */
+    .socials { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .social-btn {
+      padding: 8px 14px; border-radius: 10px; background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border); color: var(--text-main); text-decoration: none;
+      font-size: 0.85rem; font-weight: 600; transition: 0.2s;
+    }
+    .social-btn:hover {
+      border-color: var(--accent); box-shadow: 0 0 14px var(--accent-glow);
+      transform: translateY(-2px);
+    }
+
+    /* Discord Presence Box */
+    .discord-box {
+      display: flex; align-items: center; gap: 12px; text-align: left;
+      background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 16px;
+    }
+    .discord-avatar-wrap { position: relative; width: 44px; height: 44px; flex-shrink: 0; }
+    .discord-avatar-wrap img { width: 100%; height: 100%; border-radius: 50%; }
+    .status-dot {
+      position: absolute; bottom: 0; right: 0; width: 13px; height: 13px;
+      border-radius: 50%; border: 2.5px solid #0d0f17; background: #747f8d;
+    }
+    .status-online { background: #23a55a; }
+    .status-idle { background: #f0b232; }
+    .status-dnd { background: #f23f43; }
+    .discord-info { overflow: hidden; }
+    .discord-name { font-size: 0.9rem; font-weight: 600; }
+    .discord-activity {
+      font-size: 0.8rem; color: var(--text-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Audio Player & Visualizer */
+    .audio-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 14px;
+    }
+    .track-meta { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+    .eq { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
+    .eq span {
+      width: 3px; background: var(--accent); border-radius: 2px;
+      animation: bounce 0.8s infinite ease-in-out;
+    }
+    .eq span:nth-child(2) { animation-delay: 0.2s; }
+    .eq span:nth-child(3) { animation-delay: 0.4s; }
+    .eq.paused span { animation: none; height: 4px; }
+    @keyframes bounce { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+    .track-title {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+      color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .audio-controls { display: flex; align-items: center; gap: 8px; }
+    #mute-btn {
+      background: none; border: 1px solid var(--border); color: var(--text-main);
+      border-radius: 8px; padding: 4px 8px; font-size: 0.75rem; cursor: pointer;
+    }
+    #vol-slider { width: 65px; accent-color: var(--accent); cursor: pointer; }
+
+    /* Search Bar (Stripes VR style) */
+    .search-wrap { width: 100%; max-width: 520px; }
+    #search {
+      width: 100%; padding: 13px 18px; border-radius: 14px;
+      background: var(--glass); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); color: var(--text-main);
+      font-size: 0.92rem; outline: none; transition: 0.2s;
+    }
+    #search:focus { border-color: var(--accent); box-shadow: 0 0 18px var(--accent-glow); }
+
+    /* Content Grid */
+    .grid {
+      width: 100%; display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;
+    }
+    .card {
+      background: var(--glass); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; text-decoration: none; color: inherit;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-4px); border-color: var(--accent);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 15px var(--accent-glow);
+    }
+    .card-tag {
+      align-self: flex-start; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem; padding: 3px 8px; border-radius: 6px;
+      background: rgba(0, 210, 255, 0.12); color: var(--accent);
+      border: 1px solid rgba(0, 210, 255, 0.25);
+    }
+    .card h3 { font-size: 1.05rem; margin-bottom: 4px; }
+    .card p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; }
+  </style>
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- Click to Enter Overlay -->
+  <div id="splash" onclick="enterHub()">
+    <span>[ click to enter ]</span>
+  </div>
+
+  <!-- Audio File (upload track.mp3 to your GitHub repo) -->
+  <audio id="bg-audio" loop src="track.mp3"></audio>
+
+  <div class="wrapper">
+    <!-- Profile Card -->
+    <div class="profile-card">
+      <img class="avatar" id="main-avatar" src="https://github.com" alt="Avatar" />
+      <h1 class="username">Your Name</h1>
+      <p class="bio">Developer • Modder • Creator</p>
+
+      <div class="socials">
+        <a class="social-btn" href="https://github.com" target="_blank">GitHub</a>
+        <a class="social-btn" href="https://youtube.com" target="_blank">YouTube</a>
+        <a class="social-btn" href="https://twitch.tv" target="_blank">Twitch</a>
+        <a class="social-btn" href="https://guns.lol" target="_blank">guns.lol</a>
+      </div>
+
+      <!-- Live Discord Status -->
+      <div class="discord-box">
+        <div class="discord-avatar-wrap">
+          <img id="dc-avatar" src="https://discordapp.com" alt="Discord" />
+          <div class="status-dot" id="dc-dot"></div>
+        </div>
+        <div class="discord-info">
+          <div class="discord-name" id="dc-name">Discord Offline</div>
+          <div class="discord-activity" id="dc-activity">Join Lanyard to sync live status</div>
+        </div>
+      </div>
+
+      <!-- Audio Bar -->
+      <div class="audio-bar">
+        <div class="track-meta">
+          <div class="eq paused" id="eq"><span></span><span></span><span></span></div>
+          <div class="track-title" id="track-name">track.mp3</div>
+        </div>
+        <div class="audio-controls">
+          <button id="mute-btn" onclick="toggleMute()">Mute</button>
+          <input type="range" id="vol-slider" min="0" max="1" step="0.05" value="0.4" oninput="setVol(this.value)" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Search Bar -->
+  
